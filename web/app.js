@@ -7,6 +7,7 @@ const mod = r => ((r % 360) + 360) % 360, rad = r => r * Math.PI / 180;
 
 /* ---------- iconos ---------- */
 const I = {
+  home: 'M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6', full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   undo: 'M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3', redo: 'm16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3',
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', down: 'M12 4v11m-5-5 5 5 5-5M5 20h14',
   sliders: 'M4 7h9m5 0h2M4 17h3m5 0h8M13 4.500v5M7 14.500v5', rotl: 'M4 4v5h5M4.500 9A8 8 0 1 1 4 13', rotr: 'M20 4v5h-5M19.500 9A8 8 0 1 0 20 13',
@@ -20,6 +21,29 @@ const I = {
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(e => e.innerHTML = ic(e.dataset.i));
+
+/* ---------- tareas del inicio ---------- */
+const PG = (x, y, w, h, f = '#fff') => `<path fill="${f}" stroke="#111417" d="M${x} ${y}h${w - 9}l9 9v${h - 9}h-${w}z"/>`, LN = (x, y, w, n) => Array.from({ length: n }, (_, i) => `<path stroke="#8d99a3" d="M${x} ${y + i * 8}h${i === n - 1 ? w * .6 : w}"/>`).join('');
+const TASKS = {
+  unir: { n: 'Unir PDF', d: 'Junta varios PDF e imágenes en un solo archivo.', l: 'Ordena los archivos o las páginas y descarga el PDF unido. «Ver en grande» las muestra a pantalla completa.', f: 'documento-unido',
+    g: PG(6, 14, 34, 46) + PG(56, 14, 34, 46) + '<path stroke="#111417" stroke-width="4" d="M48 28v18M39 37h18"/>' },
+  editar: { n: 'Editar PDF', d: 'Cambia texto, escribe, resalta, dibuja o añade imágenes.', l: 'Pulsa el lápiz de una página para editarla.', x: '-editado',
+    g: PG(18, 6, 46, 60) + LN(26, 24, 30, 4) + '<path fill="#e8251a" stroke="#111417" d="m46 58 26-28 9 8-26 28-11 3z"/>' },
+  firmar: { n: 'Firmar PDF', d: 'Dibuja tu firma o usa la que tienes guardada.', l: 'Pulsa el lápiz de la página que quieras firmar y elige «Firma».', x: '-firmado',
+    g: PG(22, 6, 50, 60) + LN(30, 22, 32, 3) + '<path stroke="#1d3fbb" stroke-width="3" d="M31 56c5-13 10-17 11-12s-7 14-2 13 6-9 9-8-1 6 2 6 4-3 10-3"/>' },
+  organizar: { n: 'Organizar páginas', d: 'Ordena, gira, duplica o elimina páginas.', l: 'Arrastra las páginas para ordenarlas. Selecciona varias para girarlas o eliminarlas a la vez.', x: '-organizado',
+    g: PG(8, 10, 24, 32) + PG(37, 10, 24, 32, '#e8251a') + PG(66, 10, 24, 32) + '<path stroke="#111417" stroke-width="3" d="M22 54h52m-8-7 8 7-8 7"/>' },
+  dividir: { n: 'Dividir PDF', d: 'Extrae páginas o separa cada una en un archivo.', l: 'Selecciona las páginas que quieras y pulsa «Extraer selección», o separa todas con «Dividir en .zip».', x: '-dividido',
+    g: PG(4, 12, 36, 48) + PG(56, 12, 36, 48) + '<path stroke="#e8251a" stroke-width="3" stroke-dasharray="5 5" d="M48 6v60"/>' },
+  imagenes: { n: 'Imágenes a PDF', d: 'Convierte fotos JPG, PNG o WebP en un PDF.', l: 'Cada imagen es una página. Arrástralas para ordenarlas.', f: 'imagenes', img: 1,
+    g: PG(20, 6, 54, 60) + '<path fill="#9db4c4" stroke="#111417" d="M28 24h38v28H28z"/><path fill="#111417" stroke="none" d="m30 50 11-14 8 9 5-5 10 10z"/>' },
+  numerar: { n: 'Numerar y marca de agua', d: 'Añade números de página o un texto de fondo.', l: 'Cambia la numeración o la marca de agua en «Opciones».', x: '-numerado',
+    g: PG(24, 6, 46, 60) + LN(32, 22, 28, 3) + '<path fill="#e8251a" stroke="none" d="M38 48h18v12H38z"/><path stroke="#fff" d="M47 51v6m-2-5 2-1"/>' },
+  proteger: { n: 'Proteger PDF', d: 'Ponle una contraseña para que solo lo abra quien tú quieras.', l: 'La contraseña se aplica al descargar. Puedes cambiarla en «Opciones».', x: '-protegido',
+    g: PG(14, 6, 46, 60) + LN(22, 24, 28, 3) + '<path stroke="#111417" stroke-width="4" d="M57 44v-7a9 9 0 0 1 18 0v7"/><path fill="#e8251a" stroke="#111417" d="M51 44h30v22H51z"/>' }
+};
+$('tiles').innerHTML = Object.entries(TASKS).map(([k, t]) => `<button data-k="${k}"><svg viewBox="0 0 96 72" aria-hidden="true" fill="none" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">${t.g}</svg><span><strong>${t.n}</strong>${t.d}</span></button>`).join('');
+let view = 'home', mode = 'unir', start = null, fresh0 = false;   // start: tarea elegida que espera archivos; fresh0: empezar documento nuevo
 
 /* ---------- estado ---------- */
 const COL = ['#e8251a', '#2f7fd6', '#e0a100', '#7b4bc4', '#0e8f8a', '#d2588f', '#8a5a33', '#6d7982'];
@@ -42,11 +66,11 @@ const ask = (t, p, ok, tap) => new Promise(r => {
 const snap = () => JSON.stringify(pages);
 const push = s => { undo.push(s); if (undo.length > 80) undo.shift(); redo = []; };
 const commit = fn => { const s = snap(); fn(); if (snap() !== s) push(s); changed(); };
-const travel = (a, b) => { if (!a.length) return; b.push(snap()); pages = JSON.parse(a.pop()); changed(); };
+const travel = (a, b) => { if (!a.length) return; if (!pages.length) toWork(); b.push(snap()); pages = JSON.parse(a.pop()); changed(); };
 const doUndo = () => travel(undo, redo), doRedo = () => travel(redo, undo);
 function changed() {
   for (const id of sel) if (!pages.some(p => p.id === id)) sel.delete(id);
-  render(); persist(); if ($('ed').open) edRefresh();
+  render(); persist(); if ($('ed').open) edRefresh(); if ($('vw').open) vwRefresh();
 }
 
 /* ---------- guardado en este navegador ---------- */
@@ -66,7 +90,7 @@ function persist() {
     if (!idb) return;
     try {
       const ok = pages.filter(p => !p.src || !srcs.get(p.src).pw);   // los protegidos no se guardan
-      store('st').put({ pages: ok, opt, assets, order: [...srcs.values()].filter(s => !s.pw).map(s => ({ id: s.id, name: s.name, color: s.color })) }, 'st');
+      store('st').put({ pages: ok, opt, mode, assets, order: [...srcs.values()].filter(s => !s.pw).map(s => ({ id: s.id, name: s.name, color: s.color })) }, 'st');
     } catch (e) { console.warn(e); }
   }, 400);
 }
@@ -112,6 +136,7 @@ async function imgToPdf(file) {
   d.addPage([w, h]).drawImage(im, { x: 0, y: 0, width: w, height: h }); return d.save();
 }
 async function addFiles(list) {
+  const go2 = start, renew = fresh0; start = null; fresh0 = false;
   const fs = [...list]; if (!fs.length) return;
   const bad = []; const fresh = [];
   for (const [i, f] of fs.entries()) {
@@ -127,11 +152,47 @@ async function addFiles(list) {
       keep(s);
     } catch (e) { console.warn(e); if (!e.skip) bad.push(f.name); }
   }
-  if (fresh.length) commit(() => pages.push(...fresh));
+  if (fresh.length) {
+    if (go2) mode = go2; else if (view === 'home') mode = 'unir';
+    if (renew || !pages.length) {
+      opt.num = opt.wm = outPw = ''; opt.from = 1; sel.clear();
+      const T = TASKS[mode]; opt.name = $('name').value = T.f || fs[0].name.replace(/\.\w+$/, '') + T.x;
+    }
+    view = 'work'; commit(() => pages = renew ? fresh : [...pages, ...fresh]); toWork();
+  }
   if (bad.length) toast(`No se pudo abrir: ${bad.join(', ')}. Puede estar dañado o no ser un PDF ni una imagen compatible.`, 8000);
   else if ([...srcs.values()].some(s => s.pw && fresh.some(p => p.src === s.id))) toast('El archivo con contraseña no se guarda en este navegador: si recargas, tendrás que añadirlo de nuevo.', 7000);
   else $('toast').hidden = true;
+  if (fresh.length && go2) enter();
 }
+
+/* ---------- inicio y tareas ---------- */
+function toWork() { view = 'work'; try { if (location.hash !== '#trabajo') location.hash = 'trabajo'; } catch { } }
+function goHome() { view = 'home'; try { history.replaceState(null, '', '#'); } catch { } render(); $('empty').scrollTop = 0; }
+addEventListener('hashchange', () => {
+  const v = location.hash === '#trabajo' && pages.length ? 'work' : 'home'; if (v === view) return;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close('no')); view = v; render();
+});
+function enter() {                       // lo primero que se abre en cada tarea
+  const n = pages.length;
+  if (mode === 'editar') edOpen(pages[0].id);
+  else if (mode === 'firmar') { edOpen(pages[0].id); if (n === 1) sigOpen(); else toast('Ve con las flechas a la página que quieras firmar y pulsa «Firma».', 7000); }
+  else if (mode === 'numerar') optOpen('num');
+  else if (mode === 'proteger') optOpen('pw');
+  else if (mode === 'unir' && fileOrder().length < 2) toast('Ahora pulsa «Añadir archivos» para elegir el siguiente PDF.', 7000);
+}
+const pickFor = k => { start = k; $('file').accept = TASKS[k].img ? 'image/jpeg,image/png,image/webp' : ACC; $('file').click(); };
+const ACC = $('file').accept;
+$('tiles').onclick = e => {
+  const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; fresh0 = false;
+  if (!pages.length) return pickFor(k);
+  $('uset').textContent = TASKS[k].n; $('usep').textContent = `Tienes un documento abierto con ${pages.length} ${pages.length === 1 ? 'página' : 'páginas'}. Si abres otro archivo, lo sustituye; podrás recuperarlo con Deshacer.`;
+  $('usecur').onclick = () => { $('duse').close(); mode = k; toWork(); render(); persist(); enter(); };
+  $('usenew').onclick = () => { $('duse').close(); fresh0 = true; pickFor(k); };
+  $('duse').showModal();
+};
+$('file').oncancel = () => { start = null; fresh0 = false; };
+$('home').onclick = goHome; $('contb').onclick = () => { toWork(); render(); };
 
 /* ---------- geometría: los elementos viven en el espacio de la página sin girar (y hacia abajo) ---------- */
 const W = p => p.v[2] - p.v[0], H = p => p.v[3] - p.v[1], R = p => mod(p.r0 + p.rot);
@@ -213,7 +274,12 @@ async function pump() {
 const draw = (p, i) => { const c = cards.get(p.id); if (c) c.firstElementChild.innerHTML = pageSVG(p, p.src && thumbs.get(key(p)), i); };
 
 function render() {
-  const has = pages.length > 0; $('empty').hidden = has; $('work').hidden = !has;
+  if (!pages.length) view = 'home';
+  const has = view === 'work', T = TASKS[mode]; $('empty').hidden = has; $('work').hidden = $('home').hidden = !has;
+  $('ttl').textContent = has ? T.n : 'Unir y editar PDF'; $('lead').textContent = T.l;
+  document.querySelectorAll('[data-m]').forEach(e => e.hidden = !e.dataset.m.split(' ').includes(mode));
+  document.querySelectorAll('[data-a=extract],[data-a=split]').forEach(b => b.classList.toggle('main', mode === 'dividir'));
+  $('cont').hidden = !pages.length; $('contt').textContent = 'Tienes un documento abierto'; $('contn').textContent = `${T.n}: ${pages.length} ${pages.length === 1 ? 'página' : 'páginas'}`;
   $('undo').disabled = $('eundo').disabled = !undo.length; $('redo').disabled = $('eredo').disabled = !redo.length;
   $('total').value = pages.length; $('totalL').textContent = pages.length === 1 ? 'página' : 'páginas';
   const g = $('grid'), live = new Set(pages.map(p => p.id)), focus = document.activeElement?.closest?.('.pg')?.dataset.id;
@@ -223,7 +289,7 @@ function render() {
     let c = cards.get(p.id);
     if (!c) {
       c = document.createElement('article'); c.className = 'pg'; c.dataset.id = p.id; c.tabIndex = 0;
-      c.innerHTML = `<div class="th"></div><footer><b><i></i><span></span></b><button class="ico" data-q="open" title="Ver y editar" aria-label="Ver y editar">${ic('eye')}</button><button class="ico" data-q="rot" title="Girar" aria-label="Girar">${ic('rotr')}</button><button class="ico" data-q="del" title="Eliminar" aria-label="Eliminar">${ic('trash')}</button></footer>`;
+      c.innerHTML = `<div class="th"></div><button class="ico big" data-q="view" title="Ver en grande" aria-label="Ver en grande">${ic('full')}</button><footer><b><i></i><span></span></b><button class="ico" data-q="open" title="Editar" aria-label="Editar">${ic('eye')}</button><button class="ico" data-q="rot" title="Girar" aria-label="Girar">${ic('rotr')}</button><button class="ico" data-q="del" title="Eliminar" aria-label="Eliminar">${ic('trash')}</button></footer>`;
       cards.set(p.id, c);
     }
     const sig = JSON.stringify([p.rot, p.items, deco, i]);
@@ -253,6 +319,7 @@ const clone = p => ({ ...JSON.parse(JSON.stringify(p)), id: uid() });
 const turn = (ids, d) => commit(() => pages.forEach(p => { if (ids.has(p.id)) p.rot = mod(p.rot + d); }));
 const drop = ids => { const n = ids.size; commit(() => pages = pages.filter(p => !ids.has(p.id))); toast(`${n === 1 ? '1 página eliminada' : n + ' páginas eliminadas'}. Puedes deshacerlo con la flecha de arriba.`); };
 const act = {
+  view: () => vwOpen((picked()[0] || pages[0]).id),
   all() { if (sel.size) sel.clear(); else pages.forEach(p => sel.add(p.id)); $('range').value = ''; marks(); },
   left: () => turn(sel, -90), right: () => turn(sel, 90), del: () => sel.size && drop(new Set(sel)),
   dup: () => commit(() => pages = pages.flatMap(p => sel.has(p.id) ? [p, clone(p)] : [p])),
@@ -283,12 +350,12 @@ $('range').oninput = e => {
 let dragged = 0;
 $('grid').onclick = e => {
   const c = e.target.closest('.pg'); if (!c || Date.now() - dragged < 250) return; const id = c.dataset.id, q = e.target.closest('[data-q]')?.dataset.q;
-  if (q === 'open') return edOpen(id); if (q === 'rot') return turn(new Set([id]), 90); if (q === 'del') return drop(new Set([id]));
+  if (q === 'view') return vwOpen(id); if (q === 'open') return edOpen(id); if (q === 'rot') return turn(new Set([id]), 90); if (q === 'del') return drop(new Set([id]));
   if (e.shiftKey && anchor) { const a = pages.findIndex(p => p.id === anchor), b = pages.findIndex(p => p.id === id); if (a >= 0) pages.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(p => sel.add(p.id)); }
   else { sel.has(id) ? sel.delete(id) : sel.add(id); anchor = id; }
   $('range').value = ''; marks();
 };
-$('grid').ondblclick = e => { const c = e.target.closest('.pg'); if (c && !e.target.closest('button')) { sel.delete(c.dataset.id); marks(); edOpen(c.dataset.id); } };
+$('grid').ondblclick = e => { const c = e.target.closest('.pg'); if (c && !e.target.closest('button')) { sel.delete(c.dataset.id); marks(); bigOpen(c.dataset.id); } };
 $('files').onclick = e => {
   const b = e.target.closest('[data-f]'); if (!b) return; const id = b.closest('.f').dataset.id, f = b.dataset.f;
   if (f === 'sel') { sel.clear(); pages.forEach(p => p.src === id && sel.add(p.id)); return marks(); }
@@ -308,19 +375,25 @@ new Sortable($('grid'), {
   }
 });
 
-$('add').onclick = () => $('file').click();
+$('add').onclick = () => { start = null; fresh0 = false; $('file').accept = ACC; $('file').click(); };
 $('file').onchange = e => { const l = [...e.target.files]; e.target.value = ''; addFiles(l); };
 $('undo').onclick = $('eundo').onclick = doUndo; $('redo').onclick = $('eredo').onclick = doRedo;
 $('clear').onclick = async () => {
   if (!await ask('¿Vaciar todo?', 'Se quitan todas las páginas y ediciones, y se borra la copia guardada en este navegador. Tus archivos originales no cambian.', 'Vaciar')) return;
-  pages = []; undo = []; redo = []; assets = {}; sel.clear(); srcs.forEach(s => s.doc.destroy()); worker = null; srcs.clear(); thumbs.forEach(u => u && URL.revokeObjectURL(u)); thumbs.clear();
+  pages = []; view = 'home'; try { history.replaceState(null, '', '#'); } catch { } opt.num = opt.wm = outPw = ''; opt.from = 1; undo = []; redo = []; assets = {}; sel.clear(); srcs.forEach(s => s.doc.destroy()); worker = null; srcs.clear(); thumbs.forEach(u => u && URL.revokeObjectURL(u)); thumbs.clear();
   try { store('src').clear(); store('st').delete('st'); } catch { } changed();
 };
 $('name').oninput = e => { opt.name = e.target.value; persist(); };
 $('size').oninput = e => { opt.size = +e.target.value; $('grid').style.setProperty('--tw', opt.size + 'px'); persist(); };
-$('opts').onclick = () => { $('onum').value = opt.num; $('opos').value = opt.pos; $('ofrom').value = opt.from; $('owm').value = opt.wm; $('opw').value = outPw; $('dopt').showModal(); };
+$('opws').onchange = e => $('opw').type = e.target.checked ? 'text' : 'password';
+$('opts').onclick = () => optOpen();
+function optOpen(part) {
+  document.querySelectorAll('[data-o]').forEach(d => d.hidden = !!part && d.dataset.o !== part); $('optt').textContent = part === 'pw' ? 'Proteger con contraseña' : part ? 'Numeración y marca de agua' : 'Opciones del PDF final';
+  $('opws').checked = false; $('opw').type = 'password';
+  $('onum').value = opt.num; $('opos').value = opt.pos; $('ofrom').value = opt.from; $('owm').value = opt.wm; $('opw').value = outPw; $('dopt').showModal(); if (part === 'pw') $('opw').focus();
+}
 $('dopt').onclose = () => { opt.num = $('onum').value; opt.pos = $('opos').value; opt.from = Math.max(1, parseInt($('ofrom').value) || 1); opt.wm = $('owm').value; outPw = $('opw').value; render(); persist(); };
-$('save').onclick = () => run(async () => save(await build(pages), fname() + '.pdf'));
+$('save').onclick = () => mode === 'proteger' && !outPw ? optOpen('pw') : run(async () => save(await build(pages), fname() + '.pdf'));
 
 let depth = 0; const isF = e => [...(e.dataTransfer?.types || [])].includes('Files');
 addEventListener('dragenter', e => { if (isF(e)) { e.preventDefault(); depth++; $('over').hidden = false; } });
@@ -331,15 +404,15 @@ addEventListener('keydown', e => {
   const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), typing = e.target.matches('input:not([type=range]),textarea,select');
   if (typing || document.querySelector('dialog.box[open]')) return;
   if (c && k === 'z') { e.preventDefault(); return e.shiftKey ? doRedo() : doUndo(); } if (c && k === 'y') { e.preventDefault(); return doRedo(); }
-  if ($('ed').open) return edKey(e);
-  if (!pages.length) return;
+  if ($('ed').open) return edKey(e); if ($('vw').open) return vwKey(e);
+  if (view !== 'work') return;
   const card = e.target.closest?.('.pg');
   if (c && k === 'a') { e.preventDefault(); pages.forEach(p => sel.add(p.id)); marks(); }
   else if (k === 'delete' || k === 'backspace') { if (sel.size) act.del(); else if (card) drop(new Set([card.dataset.id])); }
   else if (k === 'escape') { sel.clear(); marks(); }
   else if (card && e.target === card) {
     const i = pages.findIndex(p => p.id === card.dataset.id), d = { arrowleft: -1, arrowright: 1 }[k];
-    if (k === 'enter') { e.preventDefault(); edOpen(card.dataset.id); } if (k === ' ') { e.preventDefault(); card.click(); }
+    if (k === 'enter') { e.preventDefault(); bigOpen(card.dataset.id); } if (k === ' ') { e.preventDefault(); card.click(); }
     if (d && pages[i + d]) { e.preventDefault(); if (e.altKey) commit(() => [pages[i], pages[i + d]] = [pages[i + d], pages[i]]); else cards.get(pages[i + d].id).focus(); }
   }
 });
@@ -461,6 +534,55 @@ function zip(files) {
   const all = [...parts, ...cen, new Uint8Array(e.buffer)], out = new Uint8Array(off + cs + 22); let q = 0; for (const a of all) { out.set(a, q); q += a.length; } return out;
 }
 
+/* ---------- visor a pantalla completa ---------- */
+let vcur = null, vz = 1, vio = null; const vimg = new Map();     // id -> { k, url, s }
+const bigOpen = id => mode === 'editar' || mode === 'firmar' ? edOpen(id) : vwOpen(id);
+function vwOpen(id) { vcur = id; vz = 1; $('vw').showModal(); vwRefresh(); $('vs').focus({ preventScroll: true }); }
+const vfit = p => { const s = $('vs'); return Math.max(.05, Math.min((s.clientWidth - 24) / dw(p), (s.clientHeight - 24) / dh(p))) * vz; };
+function vdraw(d, p) { const i = pages.indexOf(p), im = vimg.get(p.id); d.innerHTML = pageSVG(p, p.src && (im && im.k === key(p) ? im.url : thumbs.get(key(p))), i); }
+function vwRefresh() {
+  if (!pages.length) { $('vw').close(); return; }
+  if (!pages.some(p => p.id === vcur)) vcur = pages[Math.min(vwRefresh.i || 0, pages.length - 1)].id;
+  vio?.disconnect(); vio = new IntersectionObserver(es => es.forEach(e => {
+    const p = pages.find(q => q.id === e.target.dataset.id); if (!p) return;
+    if (e.isIntersecting) { vhi(p, e.target); } else { const o = vimg.get(p.id); if (o) { vimg.delete(p.id); vdraw(e.target, p); URL.revokeObjectURL(o.url); } }
+  }), { root: $('vs'), rootMargin: '60% 0px' });
+  $('vl').replaceChildren(...pages.map((p, i) => {
+    const d = document.createElement('div'), s = vfit(p); d.className = 'vp'; d.dataset.id = p.id; d.style.cssText = `width:${dw(p) * s}px;height:${dh(p) * s}px`; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'Página ' + (i + 1)); vdraw(d, p); return d;
+  }));
+  vgo(vcur, false); [...$('vl').children].forEach(d => vio.observe(d)); $('vzf').textContent = Math.round(vz * 100) + '%';
+}
+async function vhi(p, d) {
+  if (!p.src) return; const s = Math.min(vfit(p) * Math.min(devicePixelRatio || 1, 2), 3400 / Math.max(W(p), H(p))), o = vimg.get(p.id);
+  if (o && o.k === key(p) && o.s >= s * .95) return;
+  try {
+    const b = await blobOf(await raster(p, s), 'image/jpeg', .92); if (!d.isConnected) return;
+    vimg.set(p.id, { k: key(p), url: URL.createObjectURL(b), s }); const q = pages.find(x => x.id === p.id); if (q) vdraw(d, q); if (o) URL.revokeObjectURL(o.url);
+  } catch (e) { console.warn(e); }
+}
+function vgo(id, smooth = true) {
+  const d = [...$('vl').children].find(x => x.dataset.id === id), s = $('vs'); if (!d) return;
+  s.scrollTo({ top: d.offsetTop - Math.max(12, (s.clientHeight - d.offsetHeight) / 2), left: (s.scrollWidth - s.clientWidth) / 2, behavior: smooth && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' }); vmark(id);
+}
+function vmark(id) { vcur = id; const i = pages.findIndex(p => p.id === id); vwRefresh.i = i; $('vpos').value = `${i + 1} / ${pages.length}`; $('vprev').disabled = i <= 0; $('vnext').disabled = i >= pages.length - 1; }
+$('vs').onscroll = () => {
+  const s = $('vs'), m = s.scrollTop + s.clientHeight / 2; let b = null, q = 1e9;
+  for (const d of $('vl').children) { const t = Math.max(d.offsetTop - m, m - d.offsetTop - d.offsetHeight, 0); if (t < q) { q = t; b = d; } }
+  if (b && b.dataset.id !== vcur) vmark(b.dataset.id);
+};
+const vstep = d => { const i = pages.findIndex(p => p.id === vcur) + d; if (pages[i]) vgo(pages[i].id); };
+const vzoom = z => { vz = Math.min(6, Math.max(.3, z)); vwRefresh(); };
+$('vprev').onclick = () => vstep(-1); $('vnext').onclick = () => vstep(1); $('vzi').onclick = () => vzoom(vz * 1.3); $('vzo').onclick = () => vzoom(vz / 1.3); $('vzf').onclick = () => vzoom(1);
+$('vl').ondblclick = e => { const d = e.target.closest('.vp'); if (d) { vcur = d.dataset.id; vzoom(vz > 1.05 ? 1 : 2); } };
+$('vs').addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); vzoom(vz * (e.deltaY < 0 ? 1.12 : 1 / 1.12)); } }, { passive: false });
+$('vrot').onclick = () => turn(new Set([vcur]), 90); $('vdel').onclick = () => drop(new Set([vcur])); $('ved').onclick = () => edOpen(vcur); $('vdone').onclick = () => $('vw').close();
+$('vw').onclose = () => { vio?.disconnect(); $('vl').replaceChildren(); vimg.forEach(o => URL.revokeObjectURL(o.url)); vimg.clear(); cards.get(vcur)?.scrollIntoView({ block: 'nearest' }); };
+let vrt; addEventListener('resize', () => { clearTimeout(vrt); vrt = setTimeout(() => { if ($('vw').open) vwRefresh(); }, 150); });
+function vwKey(e) {
+  const f = { ArrowRight: () => vstep(1), PageDown: () => vstep(1), ArrowLeft: () => vstep(-1), PageUp: () => vstep(-1), Home: () => vgo(pages[0].id), End: () => vgo(pages[pages.length - 1].id), '+': () => vzoom(vz * 1.3), '-': () => vzoom(vz / 1.3), 0: () => vzoom(1), Delete: () => drop(new Set([vcur])) }[e.key];
+  if (f && !e.ctrlKey && !e.metaKey) { e.preventDefault(); f(); }
+}
+
 /* ---------- editor ---------- */
 const TOOLS = [['select', 'Mover'], ['edit', 'Cambiar texto'], ['text', 'Escribir'], ['sig', 'Firma'], ['img', 'Imagen'], ['pen', 'Lápiz'], ['hl', 'Resaltar'], ['cover', 'Tapar'], ['rect', 'Recuadro'], ['ellipse', 'Círculo'], ['arrow', 'Flecha']];
 const HINT = { select: 'Toca un elemento añadido para moverlo o cambiarlo.', edit: 'Toca una línea de texto para reescribirla. El original queda tapado, no borrado.', text: 'Toca donde quieras escribir.', pen: '', hl: 'Arrastra sobre lo que quieras resaltar.', cover: 'Arrastra para tapar. No sirve para datos secretos: el contenido sigue debajo.', rect: '', ellipse: '', arrow: '' };
@@ -471,7 +593,7 @@ $('tools').innerHTML = TOOLS.map(([k, n]) => `<button data-t="${k}">${ic(k)}${n}
 $('tools').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; endText(); const t = b.dataset.t; if (t === 'sig') return sigOpen(); if (t === 'img') { return $('imgfile').click(); } setTool(t); };
 function setTool(t) { tool = t; pick = -1; edRefresh(); }
 function edOpen(id) { cur = id; tool = 'select'; pick = -1; zoom = 0; tlines = null; $('ed').showModal(); edRefresh(); }
-$('ed').onclose = () => { endText(); render(); cards.get(cur)?.scrollIntoView({ block: 'nearest' }); };
+$('ed').onclose = () => { endText(); render(); if ($('vw').open) return vwRefresh(); cards.get(cur)?.scrollIntoView({ block: 'nearest' }); };
 $('ed').oncancel = e => { if (ta || pick >= 0) { e.preventDefault(); endText(); pick = -1; edRefresh(); } };
 $('done').onclick = () => $('ed').close();
 const go = d => { endText(); const i = pages.findIndex(p => p.id === cur) + d; if (pages[i]) { cur = pages[i].id; pick = -1; tlines = null; $('stage').scrollTop = 0; edRefresh(); } };
@@ -696,6 +818,7 @@ $('sigok').onclick = async () => {
 
 /* ---------- ejemplo ---------- */
 $('demo').onclick = async () => {
+  start = 'unir'; fresh0 = pages.length > 0;
   const mk = async (name, titles, col, land) => {
     const d = await PL.PDFDocument.create(), b = await d.embedFont('Helvetica-Bold'), f = await d.embedFont('Helvetica');
     titles.forEach((t, i) => {
@@ -713,7 +836,7 @@ if (native) {
   const A = cap.registerPlugin('App');
   if (cap.Capacitor.getPlatform() === 'android') A.addListener('backButton', () => {
     if (ta) return endText(); const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) return d.close('no');
-    if (sel.size) { sel.clear(); marks(); } else A.minimizeApp();
+    if (view === 'work') { if (sel.size) { sel.clear(); marks(); } else goHome(); } else A.minimizeApp();
   });
 }
 if (!inClaude && !native && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
@@ -723,10 +846,10 @@ if (!inClaude && !native && 'serviceWorker' in navigator && location.protocol.st
   render(); idb = await openDB(); if (!idb) return;
   try {
     const s = await get('st', 'st'); if (!s?.pages?.length || pages.length) return;
-    Object.assign(opt, s.opt); assets = s.assets || {}; $('name').value = opt.name; $('size').value = opt.size; $('grid').style.setProperty('--tw', opt.size + 'px');
+    Object.assign(opt, s.opt); if (TASKS[s.mode]) mode = s.mode; assets = s.assets || {}; $('name').value = opt.name; $('size').value = opt.size; $('grid').style.setProperty('--tw', opt.size + 'px');
     const used = new Set(s.pages.map(p => p.src)), lost = new Set();
     for (const o of s.order) { if (!used.has(o.id)) { store('src').delete(o.id); continue; } const bytes = await get('src', o.id); try { await openSrc({ ...o, bytes }); } catch { lost.add(o.id); } }
-    pages = [...s.pages.filter(p => !p.src || srcs.has(p.src)), ...pages]; changed(); toast('Recuperado tu trabajo anterior en este navegador.');
+    pages = [...s.pages.filter(p => !p.src || srcs.has(p.src)), ...pages]; if (view !== 'work') view = location.hash === '#trabajo' ? 'work' : 'home'; changed();
   } catch (e) { console.warn(e); }
 })();
 }
