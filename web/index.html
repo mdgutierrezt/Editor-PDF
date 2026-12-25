@@ -95,9 +95,11 @@
   <label for="pw">Contraseña</label><input type="password" id="pw" autocomplete="off">
   <div class="row"><button class="btn" value="no" formnovalidate type="button" id="pwno">Omitir archivo</button><button class="btn main" value="ok">Abrir</button></div></form></dialog>
 
-<dialog id="dsig" class="box"><form method="dialog"><h2>Dibuja tu firma</h2>
+<dialog id="dsig" class="box"><form method="dialog"><div id="sigbox" hidden><h2>Tus firmas</h2><p>Toca una para insertarla.</p><div id="sigs"></div></div>
+  <h2 id="sigt">Dibuja tu firma</h2>
   <canvas id="sig" width="1000" height="400"></canvas>
-  <div class="row"><button type="button" class="btn" id="sigclr">Borrar</button><button type="button" class="btn" id="sigimg">Usar una imagen</button><button type="button" class="btn main" id="sigok">Insertar</button></div>
+  <label class="chk" id="sigkeep"><input type="checkbox" id="sigsave" checked> Guardar en este dispositivo para la próxima vez</label>
+  <div class="row"><button type="button" class="btn" id="sigclr">Limpiar</button><button type="button" class="btn" id="sigimg">Usar una imagen</button><button type="button" class="btn main" id="sigok">Insertar</button></div>
   <button class="link">Cancelar</button></form></dialog>
 
 <dialog id="dask" class="box"><form method="dialog"><h2 id="askt"></h2><p id="askp"></p><div class="row"><button class="btn" value="no">Cancelar</button><button class="btn main" value="ok" id="askok"></button></div></form></dialog>

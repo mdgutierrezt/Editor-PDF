@@ -314,7 +314,7 @@ $('undo').onclick = $('eundo').onclick = doUndo; $('redo').onclick = $('eredo').
 $('clear').onclick = async () => {
   if (!await ask('¿Vaciar todo?', 'Se quitan todas las páginas y ediciones, y se borra la copia guardada en este navegador. Tus archivos originales no cambian.', 'Vaciar')) return;
   pages = []; undo = []; redo = []; assets = {}; sel.clear(); srcs.forEach(s => s.doc.destroy()); worker = null; srcs.clear(); thumbs.forEach(u => u && URL.revokeObjectURL(u)); thumbs.clear();
-  try { store('src').clear(); store('st').clear(); } catch { } changed();
+  try { store('src').clear(); store('st').delete('st'); } catch { } changed();
 };
 $('name').oninput = e => { opt.name = e.target.value; persist(); };
 $('size').oninput = e => { opt.size = +e.target.value; $('grid').style.setProperty('--tw', opt.size + 'px'); persist(); };
@@ -653,22 +653,45 @@ function insertImg(url, w, h, max) {
 }
 $('imgfile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { const c = await imgToCanvas(f, 2000); $('dsig').close(); insertImg(c.toDataURL(f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .92), c.width, c.height, .5); } catch { toast('No se pudo leer esa imagen.'); }
+  try { const c = await imgToCanvas(f, 2000); const u = c.toDataURL(f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .92);
+    if ($('dsig').open) { await sigKeep(u, c.width, c.height); $('dsig').close(); insertImg(u, c.width, c.height, .3); } else insertImg(u, c.width, c.height, .5); } catch { toast('No se pudo leer esa imagen.'); }
 };
 /* firma */
 const sg = $('sig'), sx = sg.getContext('2d'); let inked = false, sl = null;
 const sclr = () => { sx.clearRect(0, 0, sg.width, sg.height); inked = false; };
-function sigOpen() { sclr(); $('dsig').showModal(); }
+/* firmas guardadas: solo en este dispositivo, y «Vaciar todo» no las borra */
+let sigs = [];
+const sigPut = l => new Promise(ok => {
+  if (!idb) return ok(false);
+  try { const q = store('st').put(l, 'firmas'); q.transaction.oncomplete = () => ok(true); q.transaction.onerror = q.transaction.onabort = () => ok(false); } catch { ok(false); }
+});
+async function sigKeep(url, w, h) {
+  if (!$('sigsave').checked || !idb) return;
+  const l = [{ id: uid(), url, w, h }, ...sigs].slice(0, 6);
+  if (await sigPut(l)) { sigs = l; toast('Firma guardada en este dispositivo.'); } else toast('No se pudo guardar la firma en este dispositivo.');
+}
+function sigList() {
+  $('sigs').innerHTML = sigs.map((s, i) => `<div><button type="button" class="use" data-s="${esc(s.id)}" aria-label="Insertar firma ${i + 1}"><img alt="" src="${esc(s.url)}"></button><button type="button" class="ico" data-rm="${esc(s.id)}" aria-label="Borrar firma ${i + 1}" title="Borrar firma">${ic('trash')}</button></div>`).join('');
+  $('sigbox').hidden = !sigs.length; $('sigt').textContent = sigs.length ? 'O dibuja otra' : 'Dibuja tu firma';
+}
+$('sigs').onclick = async e => {
+  const u = e.target.closest('[data-s]'), x = e.target.closest('[data-rm]');
+  if (u) { const s = sigs.find(q => q.id === u.dataset.s); $('dsig').close(); insertImg(s.url, s.w, s.h, .3); }
+  if (x && await ask('¿Borrar esta firma?', 'Se quita de este dispositivo. Los documentos donde ya la pusiste no cambian.', 'Borrar')) {
+    const l = sigs.filter(q => q.id !== x.dataset.rm); if (await sigPut(l)) sigs = l; else toast('No se pudo borrar la firma.'); sigList();
+  }
+};
+async function sigOpen() { sclr(); sigs = idb && await get('st', 'firmas') || []; $('sigkeep').hidden = !idb; sigList(); $('dsig').showModal(); }
 const sp = e => { const r = sg.getBoundingClientRect(); return [(e.clientX - r.left) * sg.width / r.width, (e.clientY - r.top) * sg.height / r.height]; };
 sg.onpointerdown = e => { sg.setPointerCapture(e.pointerId); sl = sp(e); sx.lineWidth = 7; sx.lineCap = sx.lineJoin = 'round'; sx.strokeStyle = '#12256e'; };
 sg.onpointermove = e => { if (!sl) return; const q = sp(e); sx.beginPath(); sx.moveTo(...sl); sx.lineTo(...q); sx.stroke(); sl = q; inked = true; };
 sg.onpointerup = sg.onpointercancel = () => sl = null;
 $('sigclr').onclick = sclr; $('sigimg').onclick = () => $('imgfile').click();
-$('sigok').onclick = () => {
+$('sigok').onclick = async () => {
   if (!inked) return toast('Dibuja la firma en el recuadro blanco.');
   const d = sx.getImageData(0, 0, sg.width, sg.height).data; let a = 1e4, b = 1e4, c = 0, f = 0;
   for (let y = 0; y < sg.height; y++) for (let x = 0; x < sg.width; x++) if (d[(y * sg.width + x) * 4 + 3]) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); f = Math.max(f, y); }
-  const o = document.createElement('canvas'); o.width = c - a + 1; o.height = f - b + 1; o.getContext('2d').drawImage(sg, -a, -b); $('dsig').close(); insertImg(o.toDataURL(), o.width, o.height, .3);
+  const o = document.createElement('canvas'); o.width = c - a + 1; o.height = f - b + 1; o.getContext('2d').drawImage(sg, -a, -b); const u = o.toDataURL(); await sigKeep(u, o.width, o.height); $('dsig').close(); insertImg(u, o.width, o.height, .3);
 };
 
 /* ---------- ejemplo ---------- */

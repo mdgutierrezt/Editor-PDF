@@ -1,5 +1,5 @@
 // Guarda la aplicación para usarla sin conexión. Los PDF no pasan por aquí.
-const V = 'unir-pdf-2';
+const V = 'unir-pdf-3';
 const F = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'fonts/inter.woff2', 'fonts/inter-tight.woff2', 'icons/icon-192.png',
   'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/pdf-lib.min.js', 'lib/Sortable.min.js'];
 addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F)).then(() => skipWaiting())));
