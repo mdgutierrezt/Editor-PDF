@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Unir y editar PDF</title>
+<meta name="claude:search" content="Herramienta para unir, organizar y editar PDF en el navegador. Se añaden PDF o imágenes, se ven las páginas en miniatura, se arrastran para ordenarlas, se giran, duplican o eliminan, y se escribe, firma, resalta o tapa sobre ellas antes de descargar. Mesa gris acero con acento rojo. También: PDF merger, organizador de páginas, editor de PDF.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#111417"><meta name="apple-mobile-web-app-title" content="Unir PDF">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<claude-header>
+  <h1>Unir y editar PDF</h1>
+  <button id="undo" class="ico" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" data-i="undo"></button>
+  <button id="redo" class="ico" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" data-i="redo"></button>
+</claude-header>
+
+<main id="empty">
+  <label class="drop" for="file">
+    <svg viewBox="0 0 420 250" aria-hidden="true"><g stroke="#111417" stroke-width="3" stroke-linejoin="round">
+      <g transform="rotate(-13 120 160)"><path fill="#fff" d="M55 60h88l27 27v133H55z"/><path fill="#d5dbe0" d="M143 60v27h27z"/><path fill="none" stroke-width="5" stroke="#aab4bc" d="M75 115h75M75 135h75M75 155h50"/></g>
+      <g transform="rotate(12 300 160)"><path fill="#fff" d="M250 60h88l27 27v133H250z"/><path fill="#d5dbe0" d="M338 60v27h27z"/><path fill="#9db4c4" d="M270 112h75v52h-75z"/><path fill="none" stroke-width="5" stroke="#aab4bc" d="M270 185h75"/></g>
+      <path fill="#fff" d="M145 25h100l32 32v178H145z"/><path fill="#d5dbe0" d="M245 25v32h32z"/></g>
+      <path fill="#e8251a" d="M165 78h92v34h-92z"/><path stroke="#aab4bc" stroke-width="6" d="M165 135h92M165 157h92M165 179h92M165 201h55"/></svg>
+    <strong>Suelta aquí tus PDF</strong>
+    <span>También JPG, PNG o WebP. Cada imagen se convierte en una página.</span>
+    <b class="btn main">Elegir archivos</b>
+  </label>
+  <p>Tus archivos no se envían a ningún servidor: todo ocurre en este navegador. <button id="demo" class="link">Probar con un ejemplo</button></p>
+</main>
+
+<main id="work" hidden>
+  <aside>
+    <div class="count"><output id="total">0</output><span id="totalL">páginas</span></div>
+    <div class="files" id="files"></div>
+    <button class="btn" id="add"><i data-i="plus"></i>Añadir archivos</button>
+    <div class="out">
+      <label for="name">Nombre del archivo</label>
+      <div class="fname"><input id="name" value="documento-unido" autocomplete="off"><span>.pdf</span></div>
+      <button class="btn" id="opts"><i data-i="sliders"></i>Opciones</button>
+      <button class="btn main" id="save"><i data-i="down"></i>Descargar PDF</button>
+      <button class="link" id="clear">Vaciar todo</button>
+    </div>
+  </aside>
+  <section>
+    <div class="bar" id="bar">
+      <button data-a="all" class="btn"><span id="selL">Seleccionar todo</span></button>
+      <input id="range" placeholder="Ej.: 1-3, 7" aria-label="Seleccionar páginas por rango" autocomplete="off">
+      <div class="acts">
+        <button data-a="left" data-i="rotl" class="ico" title="Girar a la izquierda" aria-label="Girar a la izquierda"></button>
+        <button data-a="right" data-i="rotr" class="ico" title="Girar a la derecha" aria-label="Girar a la derecha"></button>
+        <button data-a="dup" data-i="copy" class="ico" title="Duplicar" aria-label="Duplicar"></button>
+        <button data-a="first" data-i="first" class="ico" title="Mover al principio" aria-label="Mover al principio"></button>
+        <button data-a="last" data-i="last" class="ico" title="Mover al final" aria-label="Mover al final"></button>
+        <button data-a="del" data-i="trash" class="ico red" title="Eliminar (Supr)" aria-label="Eliminar"></button>
+      </div>
+      <button data-a="blank" class="btn" title="Insertar una página en blanco tras la selección">Página en blanco</button>
+      <button data-a="extract" class="btn">Extraer selección</button>
+      <button data-a="split" class="btn" title="Un PDF por página dentro de un .zip">Dividir en .zip</button>
+      <label class="size">Tamaño <input type="range" id="size" min="150" max="380" value="180"></label>
+    </div>
+    <div id="grid" aria-label="Páginas"></div>
+    <p class="hint">Arrastra para ordenar; si hay varias seleccionadas, se mueven juntas. Haz clic para seleccionar y doble clic para ver y editar.</p>
+  </section>
+</main>
+<input type="file" id="file" multiple accept="application/pdf,.pdf,image/jpeg,image/png,image/webp" hidden>
+<input type="file" id="imgfile" accept="image/jpeg,image/png,image/webp" hidden>
+<div id="over" hidden><strong>Suelta para añadir al final</strong></div>
+
+<dialog id="ed" aria-label="Editor de página">
+  <div class="edtop">
+    <button class="ico" id="prev" data-i="prev" aria-label="Página anterior"></button><output id="pos"></output>
+    <button class="ico" id="next" data-i="next" aria-label="Página siguiente"></button>
+    <span class="sp"></span>
+    <button class="ico" id="eundo" data-i="undo" aria-label="Deshacer"></button><button class="ico" id="eredo" data-i="redo" aria-label="Rehacer"></button>
+    <button class="ico" id="zo" data-i="minus" aria-label="Alejar"></button><button class="btn" id="zf" title="Ajustar a la ventana"></button><button class="ico" id="zi" data-i="plus" aria-label="Acercar"></button>
+    <button class="ico" id="erot" data-i="rotr" aria-label="Girar página"></button><button class="ico red" id="edel" data-i="trash" aria-label="Eliminar página"></button>
+    <button class="btn main" id="done">Listo</button>
+  </div>
+  <div class="tools" id="tools"></div>
+  <div class="props" id="props"></div>
+  <div class="stage" id="stage"><div id="sheet"></div></div>
+</dialog>
+
+<dialog id="dopt" class="box"><form method="dialog">
+  <h2>Opciones del PDF final</h2>
+  <label for="onum">Numeración</label>
+  <select id="onum"><option value="">Sin números</option><option value="n">1</option><option value="nt">1 / 12</option><option value="p">Página 1 de 12</option></select>
+  <div class="two"><div><label for="opos">Posición</label><select id="opos"><option value="bc">Abajo, centro</option><option value="br">Abajo, derecha</option><option value="bl">Abajo, izquierda</option><option value="tc">Arriba, centro</option><option value="tr">Arriba, derecha</option></select></div>
+  <div><label for="ofrom">Empezar en la página</label><input id="ofrom" type="number" min="1" value="1"></div></div>
+  <label for="owm">Marca de agua</label><input id="owm" placeholder="Por ejemplo: BORRADOR" autocomplete="off">
+  <label for="opw">Contraseña para abrirlo</label><input id="opw" type="password" placeholder="Sin contraseña" autocomplete="new-password">
+  <p>Los números y la marca de agua ya se ven en las miniaturas. La contraseña se aplica al descargar y no se guarda: si la olvidas, no se puede recuperar.</p>
+  <button class="btn main">Aplicar</button></form></dialog>
+
+<dialog id="dpw" class="box"><form method="dialog"><h2>Archivo protegido</h2><p id="pwmsg"></p>
+  <label for="pw">Contraseña</label><input type="password" id="pw" autocomplete="off">
+  <div class="row"><button class="btn" value="no" formnovalidate type="button" id="pwno">Omitir archivo</button><button class="btn main" value="ok">Abrir</button></div></form></dialog>
+
+<dialog id="dsig" class="box"><form method="dialog"><h2>Dibuja tu firma</h2>
+  <canvas id="sig" width="1000" height="400"></canvas>
+  <div class="row"><button type="button" class="btn" id="sigclr">Borrar</button><button type="button" class="btn" id="sigimg">Usar una imagen</button><button type="button" class="btn main" id="sigok">Insertar</button></div>
+  <button class="link">Cancelar</button></form></dialog>
+
+<dialog id="dask" class="box"><form method="dialog"><h2 id="askt"></h2><p id="askp"></p><div class="row"><button class="btn" value="no">Cancelar</button><button class="btn main" value="ok" id="askok"></button></div></form></dialog>
+
+<div id="toast" role="status" hidden></div>
+<script src="lib/pdf.min.js"></script><script src="lib/pdf-lib.min.js"></script><script src="lib/Sortable.min.js"></script>
+<script src="app.js"></script>
+</body></html>

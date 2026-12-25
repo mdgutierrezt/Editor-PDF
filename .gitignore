@@ -1,0 +1,9 @@
+node_modules/
+dist/
+escritorio/web/
+movil/www/
+movil/firma/
+*.jks
+*.keystore
+firma.properties
+listo/
